@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+    <title>Trip Result</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="overlay">
+<div class="container">
+
+    <h2>🌍 Your Trip Plan</h2>
+    <div id="result">Loading...</div>
+
+</div>
+</div>
+
+<script>
+
+// 📥 Get data
+let destination = localStorage.getItem("destination") || "";
+let days = parseInt(localStorage.getItem("days")) || 1;
+let budget = parseInt(localStorage.getItem("budget")) || 0;
+let type = localStorage.getItem("type") || "";
+
+// ✅ Fix case issue
+destination = destination.trim();
+destination = destination.charAt(0).toUpperCase() + destination.slice(1).toLowerCase();
+
+// 💰 Calculations
+let stay = budget * 0.4;
+let food = budget * 0.3;
+let travel = budget * 0.3;
+let daily = budget / days;
+
+// 🎯 Suggestion
+let suggestion = "";
+if (daily < 1000) suggestion = "Budget Trip";
+else if (daily < 3000) suggestion = "Comfort Trip";
+else suggestion = "Luxury Trip";
+
+// 🏨 HOTEL DATA
+const hotels = {
+  "Manali": [
+    { name: "Snow Valley Resort", price: 2500 },
+    { name: "Hotel Mountain View", price: 1500 }
+  ],
+  "Dubai": [
+    { name: "City Max Hotel", price: 4000 },
+    { name: "Budget Stay Dubai", price: 2500 }
+  ],
+  "Singapore": [
+    { name: "Hotel Boss", price: 5000 },
+    { name: "Budget Inn Singapore", price: 3000 }
+  ],
+  "Goa": [
+  { name: "Taj Resort & Spa Goa", price: 8000 },
+  { name: "Calangute Beach Resort", price: 3000 },
+  { name: "Resort Rio Goa", price: 5000 }
+],
+  "London": [
+    { name: "Budget Stay London", price: 5000 },
+    { name: "Royal London Suites", price: 12000 }
+  ],
+  "Paris": [
+  { name: "Hotel Eiffel Seine", price: 7000 },
+  { name: "Le Meurice", price: 15000 },
+  { name: "Hotel Paris Bastille", price: 5000 }
+],
+
+"Switzerland": [
+  { name: "Hotel des Balances (Lucerne)", price: 12000 },
+  { name: "Hotel Schweizerhof Zurich", price: 14000 },
+  { name: "Budget Hotel Bern", price: 6000 }
+]
+};
+
+// 🍽️ FOOD DATA
+const foods = {
+  "Manali": ["Cafe 1947", "Johnson’s Café"],
+  "Dubai": ["Al Mallah", "Arabian Tea House"],
+  "Singapore": ["Lau Pa Sat", "Chinatown Food"],
+  "Goa": ["Fisherman's Wharf", "Britto’s", "Curlies Beach Shack"],
+  "London": ["Dishoom", "Street Food"],
+  "Paris": ["Le Relais de l’Entrecôte", "Cafe de Flore"],
+  "Switzerland": ["Swiss Chalet", "Fondue House"],
+};
+
+// 🚗 TRAVEL OPTIONS
+const travelOptions = ["Cab", "Bus", "Bike Rental"];
+
+// 🔎 Filter hotels
+let hotelList = hotels[destination] || [];
+let filteredHotels = hotelList.filter(h => h.price <= stay);
+
+// 🍽️ Food fallback
+let foodList = foods[destination] || ["Local Food"];
+
+// 🔑 API KEYS
+let pexelsKey = "gxIK23azVykQ7KZrFgPCLnexf67c3D41kRvTQ3Xhoa99FGVZuEz9pDtn";
+let weatherKey = "b95a53a416dec686518f907109b39ea6";
+
+// 🌄 IMAGE API
+fetch(`https://api.pexels.com/v1/search?query=${destination}&per_page=1`, {
+    headers: { Authorization: pexelsKey }
+})
+.then(res => res.json())
+.then(imgData => {
+
+    let imageUrl = imgData.photos?.[0]?.src?.large ||
+    "https://images.pexels.com/photos/346885/pexels-photo-346885.jpeg";
+
+    // 🌦️ WEATHER API
+    fetch(`https://api.openweathermap.org/data/2.5/weather?q=${destination}&appid=${weatherKey}&units=metric`)
+    .then(res => res.json())
+    .then(weatherData => {
+
+        let temp = weatherData.main?.temp || "N/A";
+        let weather = weatherData.weather?.[0]?.main || "N/A";
+        let humidity = weatherData.main?.humidity || "N/A";
+
+        // 🎯 FINAL OUTPUT
+        document.getElementById("result").innerHTML = `
+
+            <img src="${imageUrl}" style="width:100%; border-radius:10px;">
+
+            <h3>${destination} Trip</h3>
+
+            <p><b>Days:</b> ${days}</p>
+            <p><b>Type:</b> ${type}</p>
+            <p><b>Daily Budget:</b> ₹${daily.toFixed(2)}</p>
+
+            <hr>
+
+            <p><b>Stay:</b> ₹${stay}</p>
+            <p><b>Food:</b> ₹${food}</p>
+            <p><b>Travel:</b> ₹${travel}</p>
+
+            <hr>
+
+            <p><b>Suggestion:</b> ${suggestion}</p>
+
+            <hr>
+
+            <h4>🏨 Hotels (Within Budget)</h4>
+            ${
+              filteredHotels.length > 0
+              ? filteredHotels.map(h => `
+                <div style="border:1px solid #ccc; padding:10px; margin:8px 0; border-radius:8px;">
+                  <h5>${h.name}</h5>
+                  <p>💰 Price per night: ₹${h.price}</p>
+                  <p>⭐ Rating: 4.${Math.floor(Math.random()*5)}/5</p>
+                </div>
+              `).join("")
+              : "<p>No hotels found in budget</p>"
+            }
+
+            <h4>🍽️ Food Suggestions</h4>
+            ${foodList.map(f => `<p>${f}</p>`).join("")}
+
+            <h4>🚗 Travel Options</h4>
+            ${travelOptions.map(t => `<p>${t}</p>`).join("")}
+
+            <h4>📍 Explore More</h4>
+            <a href="https://www.google.com/maps/search/hotels+in+${destination}" target="_blank">
+              View on Google Maps
+            </a>
+
+            <hr>
+
+            <h4>🌦️ Weather</h4>
+            <p><b>Condition:</b> ${weather}</p>
+            <p><b>Temperature:</b> ${temp}°C</p>
+            <p><b>Humidity:</b> ${humidity}%</p>
+        `;
+    })
+
+    .catch(() => {
+        document.getElementById("result").innerHTML += "<p>Weather data not available</p>";
+    });
+
+})
+.catch(() => {
+    document.getElementById("result").innerHTML = "Error loading data";
+});
+
+</script>
+
+</body>
+</html>

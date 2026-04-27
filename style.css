@@ -1,0 +1,48 @@
+body {
+    margin: 0;
+    font-family: Arial;
+    background: url('https://source.unsplash.com/1600x900/?travel') no-repeat center/cover;
+}
+
+.overlay {
+    background: rgba(0,0,0,0.6);
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.container {
+    background: white;
+    padding: 30px;
+    width: 380px;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 0 20px rgba(0,0,0,0.5);
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 10px;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(to right, #ff7e5f, #feb47b);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+}
+#result img {
+    width: 100%;
+    height: 250px;        /* FIXED HEIGHT */
+    object-fit: cover;    /* MAINTAINS GOOD LOOK */
+    border-radius: 10px;
+    margin-bottom: 10px;
+}
